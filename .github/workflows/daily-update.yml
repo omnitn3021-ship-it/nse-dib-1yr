@@ -1,0 +1,74 @@
+name: Daily DIB update
+
+on:
+  schedule:
+    # 16:15 IST (10:45 UTC) - after NSE bhavcopy publish window
+    - cron: "45 10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run daily catch-up and rebuild
+        env:
+          DIB_DATA_DIR: ${{ github.workspace }}/data
+          DIB_DB_PATH: ${{ github.workspace }}/data/dib.db
+        run: |
+          python - <<'PY'
+          import os, sys, time
+          sys.path.insert(0, '.')
+          import dib_engine as eng
+
+          conn = eng.connect()
+          eng.init_schema(conn)
+          # Try a few times in case bhavcopy is published slightly late
+          last = None
+          for i in range(6):
+              last = eng.catch_up(conn, fetch_ca=False, progress=print)
+              print('attempt', i+1, last)
+              if last.get('status') in ('up_to_date', 'updated', 'no_sessions'):
+                  # if updated or up_to_date, we're done; if waiting, retry
+                  if last.get('status') != 'waiting_for_bhavcopy' or i == 5:
+                      break
+              if last.get('status') == 'waiting_for_bhavcopy' and i < 5:
+                  print('bhavcopy not published yet; sleeping 5 min...')
+                  time.sleep(300)
+              else:
+                  break
+          conn.close()
+          PY
+
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/data.json data/last_build.json static/data.js data/dib.db || true
+          git diff --staged --quiet || git commit -m "Daily DIB data update [skip ci]"
+          git push || true
+
+      - name: Deploy to Netlify
+        uses: nwtgck/actions-netlify@v3
+        with:
+          publish-dir: '.'
+          production-deploy: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: "Daily DIB update"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}

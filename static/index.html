@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DIB Radar — NSE Daily Double Inside Bar Scanner (F&O)</title>
+  <meta name="description" content="Strict 2-inside-bar Daily Double Inside Bar watchlists for NSE F&O stocks, with 1 year of history. Updated after every market close at 4:00 PM IST.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2a23'/%3E%3Crect x='11' y='14' width='42' height='36' rx='4' fill='none' stroke='%23e9c46a' stroke-width='4'/%3E%3Crect x='19' y='21' width='26' height='22' rx='2' fill='none' stroke='%237ee0b8' stroke-width='4'/%3E%3Crect x='26' y='27' width='12' height='10' rx='1' fill='%237ee0b8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#" aria-label="DIB Radar home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" role="img">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#0e2a23"/>
+            <rect x="8" y="9" width="24" height="22" rx="3" fill="none" stroke="#e9c46a" stroke-width="2.2"/>
+            <rect x="12.5" y="13" width="15" height="14" rx="1.5" fill="none" stroke="#7ee0b8" stroke-width="2.2"/>
+            <rect x="16.5" y="16.5" width="7" height="7" rx="1" fill="#7ee0b8"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">DIB Radar</span>
+          <span class="brand-sub">NSE · Daily Double Inside Bar</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Sections">
+        <a href="#current">Next session</a>
+        <a href="#history">1-year history</a>
+        <a href="#activity">Activity</a>
+        <a href="#method">Method</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="live-pill" id="live-pill" title="Data status">
+          <span class="dot" id="status-dot"></span>
+          <span id="live-label">Loading…</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button" title="Check NSE Bhavcopy and refresh data now" aria-label="Refresh data">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Next-session watchlist · F&amp;O stocks only</div>
+          <h1 id="hero-title">Loading watchlist…</h1>
+          <p class="hero-lede" id="hero-lede"></p>
+          <div class="hero-meta" id="hero-meta"></div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="download-current" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download watchlist CSV
+            </button>
+            <a class="btn btn-secondary" href="#history">Browse 1-year history</a>
+          </div>
+        </div>
+        <aside class="hero-card" aria-label="Next session summary">
+          <div class="hero-card-top">
+            <span class="tag tag-amber">Next session</span>
+            <span class="hero-card-year" id="hero-year"></span>
+          </div>
+          <div class="hero-date" id="hero-next-date">—</div>
+          <div class="hero-date-sub" id="hero-next-weekday">—</div>
+          <div class="hero-card-rule"></div>
+          <div class="hero-count-row">
+            <div>
+              <div class="hero-count" id="hero-count">0</div>
+              <div class="hero-count-label">F&amp;O stocks formed the pattern</div>
+            </div>
+            <div class="hero-mini">
+              <div><span id="hero-formation-label">—</span></div>
+              <div class="muted" id="hero-window-label">—</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Current watchlist -->
+    <section class="section" id="current">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Watchlist for next trading session</div>
+            <h2 id="current-heading">Next-session watchlist</h2>
+            <p class="section-sub" id="current-sub"></p>
+          </div>
+          <div class="section-tools">
+            <div class="segmented" role="group" aria-label="Current watchlist view">
+              <button type="button" class="seg active" data-current-view="compact">Ranges</button>
+              <button type="button" class="seg" data-current-view="full">All 18 fields</button>
+            </div>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div id="current-table-wrap"></div>
+        </div>
+        <div class="footnote" id="current-footnote"></div>
+      </div>
+    </section>
+
+    <!-- Stats strip -->
+    <section class="section section-tight">
+      <div class="wrap">
+        <div class="stats-grid" id="stats-grid" aria-label="Scan summary"></div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="section" id="history">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">One-year archive</div>
+            <h2>Daily watchlists</h2>
+            <p class="section-sub" id="history-sub"></p>
+          </div>
+          <div class="section-tools">
+            <div class="view-tabs" role="tablist" aria-label="History view">
+              <button type="button" role="tab" class="tab active" id="tab-by-date" aria-selected="true" aria-controls="history-by-date">By date</button>
+              <button type="button" role="tab" class="tab" id="tab-all" aria-selected="false" aria-controls="history-all">All formations</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="history-by-date" role="tabpanel" aria-labelledby="tab-by-date">
+          <div class="history-layout">
+            <aside class="date-rail card" aria-label="Watchlist dates">
+              <div class="rail-head">
+                <div>
+                  <div class="rail-title">Watchlist dates</div>
+                  <div class="rail-sub" id="rail-sub"></div>
+                </div>
+                <div class="segmented segmented-sm" role="group" aria-label="Filter watchlist dates">
+                  <button type="button" class="seg active" data-day-filter="all">All</button>
+                  <button type="button" class="seg" data-day-filter="stocks">With stocks</button>
+                  <button type="button" class="seg" data-day-filter="zero">Zero</button>
+                </div>
+              </div>
+              <div class="rail-list" id="date-rail"></div>
+            </aside>
+
+            <div class="history-main card">
+              <div class="history-head">
+                <div>
+                  <div class="kicker" id="wd-kicker">Watchlist</div>
+                  <h3 id="wd-title">—</h3>
+                  <div class="wd-meta" id="wd-meta"></div>
+                </div>
+                <div class="history-head-tools">
+                  <div class="segmented" role="group" aria-label="Selected watchlist view">
+                    <button type="button" class="seg active" data-hist-view="compact">Ranges</button>
+                    <button type="button" class="seg" data-hist-view="full">All 18 fields</button>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="download-day" type="button" title="Download selected day's CSV">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>CSV</span>
+                  </button>
+                </div>
+              </div>
+              <div id="wd-table-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="history-all" role="tabpanel" aria-labelledby="tab-all" hidden>
+          <div class="card table-card">
+            <div class="all-toolbar">
+              <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="all-search" placeholder="Search symbol or company…" aria-label="Search all formations">
+              </div>
+              <div class="all-count" id="all-count"></div>
+              <div class="segmented" role="group" aria-label="All formations view">
+                <button type="button" class="seg active" data-all-view="compact">Ranges</button>
+                <button type="button" class="seg" data-all-view="full">All 18 fields</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="download-all" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>All CSV</span>
+              </button>
+            </div>
+            <div id="all-table-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Activity -->
+    <section class="section" id="activity">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Pattern frequency</div>
+            <h2>Formations per watchlist date</h2>
+            <p class="section-sub">How many F&amp;O stocks completed a strict Daily Double Inside Bar before each session. Click a bar to open that watchlist.</p>
+          </div>
+        </div>
+        <div class="activity-grid">
+          <div class="card chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Qualifying stocks per watchlist date</div>
+                <div class="chart-sub" id="chart-sub"></div>
+              </div>
+              <div class="chart-legend"><span class="legend-dot legend-green"></span> With stocks <span class="legend-dot legend-muted"></span> Zero-stock day</div>
+            </div>
+            <div class="chart-scroll">
+              <div class="chart" id="activity-chart" role="img" aria-label="Bar chart of qualifying stocks per watchlist date"></div>
+            </div>
+          </div>
+          <div class="card zero-card">
+            <div class="zero-head">
+              <div class="zero-icon" aria-hidden="true">0</div>
+              <div>
+                <div class="chart-title">Zero-stock days</div>
+                <div class="chart-sub" id="zero-sub"></div>
+              </div>
+            </div>
+            <div class="zero-list" id="zero-list"></div>
+            <div class="zero-note">Each of these dates is still a valid watchlist date — no F&amp;O stock met the strict pattern on the preceding session.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Method -->
+    <section class="section" id="method">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Method &amp; data</div>
+            <h2>How the scan works</h2>
+            <p class="section-sub">Rules-based and fully mechanical: every qualifying F&amp;O stock is shown, with no discretionary filtering or ranking.</p>
+          </div>
+        </div>
+        <div class="method-grid">
+          <article class="card method-card">
+            <div class="method-num">01</div>
+            <h3>Strict Double Inside Bar</h3>
+            <div class="diagram" aria-hidden="true">
+              <svg viewBox="0 0 300 130" width="100%" height="130" role="img">
+                <rect x="6" y="54" width="58" height="22" rx="3" fill="#e7f0ec"/>
+                <line x1="35" y1="14" x2="35" y2="116" stroke="#9db6ac" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <rect x="16" y="22" width="38" height="86" rx="4" fill="#0e2a23" opacity="0.9"/>
+                <text x="35" y="126" text-anchor="middle" class="svg-label">M</text>
+                <text x="35" y="70" text-anchor="middle" class="svg-in">M range</text>
+                <rect x="96" y="42" width="70" height="46" rx="5" fill="#dff3ea" stroke="#0b7a5c" stroke-width="1.6"/>
+                <text x="131" y="62" text-anchor="middle" class="svg-in-dark">IB1</text>
+                <text x="131" y="79" text-anchor="middle" class="svg-small">inside M</text>
+                <rect x="200" y="55" width="72" height="20" rx="5" fill="#0b7a5c"/>
+                <text x="236" y="69" text-anchor="middle" class="svg-in-light">IB2 inside IB1</text>
+                <path d="M74 65 L92 65" stroke="#9db6ac" stroke-width="1.5" marker-end="url(#arr)"/>
+                <path d="M170 65 L196 65" stroke="#9db6ac" stroke-width="1.5" marker-end="url(#arr)"/>
+                <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#9db6ac"/></marker></defs>
+              </svg>
+            </div>
+            <p>Three consecutive completed daily candles. Each inside bar’s high is strictly below the prior bar’s high, and its low strictly above the prior bar’s low. Equality, gaps and incomplete candles do not qualify.</p>
+            <ul class="rule-list">
+              <li><code>IB1.High &lt; M.High</code></li>
+              <li><code>IB1.Low &gt; M.Low</code></li>
+              <li><code>IB2.High &lt; IB1.High</code></li>
+              <li><code>IB2.Low &gt; IB1.Low</code></li>
+            </ul>
+          </article>
+
+          <article class="card method-card">
+            <div class="method-num">02</div>
+            <h3>Range contraction</h3>
+            <p>Contraction shows how much of the prior candle’s range was compressed on each inside bar. Strict nesting guarantees both values are positive.</p>
+            <div class="formula-box">
+              <div class="formula-label">IB1 contraction</div>
+              <div class="formula">(M range − IB1 range) ÷ M range × 100</div>
+              <div class="formula-label">IB2 contraction</div>
+              <div class="formula">(IB1 range − IB2 range) ÷ IB1 range × 100</div>
+            </div>
+            <p>Range = High − Low. Higher contraction means the inside bar compressed more of the preceding bar’s range.</p>
+          </article>
+
+          <article class="card method-card">
+            <div class="method-num">03</div>
+            <h3>Universe, calendar &amp; gaps</h3>
+            <p><strong>F&amp;O stocks only:</strong> NSE’s official <code>fo_mktlots.csv</code> individual-stock derivatives list, intersected with the mainboard equity master. Index derivatives are excluded.</p>
+            <p id="method-quality"></p>
+            <p><strong>No look-ahead:</strong> a stock appears under a watchlist date only from candles completed before that session. Missing sessions are never filled or interpolated.</p>
+          </article>
+
+          <article class="card method-card">
+            <div class="method-num">04</div>
+            <h3>Corporate actions</h3>
+            <p>Splits, bonuses, demergers and similar price-adjusting actions are checked through NSE’s Historical MCP <code>get_corporate_actions</code>.</p>
+            <p>A formation is excluded only if a price-adjusting action has its ex-date on IB1 or IB2. Dividends or actions on the Mother or watchlist day are retained and noted in the stock’s detail drawer.</p>
+            <p id="method-ca"></p>
+          </article>
+
+          <article class="card method-card method-wide">
+            <div class="method-num">05</div>
+            <h3>Live update schedule</h3>
+            <p>The site checks NSE’s official Bhavcopy archive at <strong>4:00 PM IST</strong> every trading day (Monday–Friday, excluding NSE holidays). Once the day’s file is published, it is stored, the F&amp;O list is refreshed, patterns and corporate actions are re-checked, and the next-session watchlist updates automatically. If the Bhavcopy is delayed, the server keeps retrying.</p>
+            <div class="source-chips" id="source-chips"></div>
+            <p class="small muted" id="method-disclaimer"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Per-stock formations -->
+    <section class="section" id="perstock">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Per-stock formations</div>
+            <h2>Which stock formed, and how many times</h2>
+            <p class="section-sub">Every F&amp;O stock in the universe with its formation dates over the 1-year window. A stock with no formation has 0.</p>
+          </div>
+          <div class="section-tools">
+            <button class="btn btn-secondary" id="btn-perstock-csv" type="button">Download per-stock CSV</button>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div id="perstock-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="26" height="26"><rect x="1" y="1" width="38" height="38" rx="10" fill="#0e2a23"/><rect x="8" y="9" width="24" height="22" rx="3" fill="none" stroke="#e9c46a" stroke-width="2.4"/><rect x="12.5" y="13" width="15" height="14" rx="1.5" fill="none" stroke="#7ee0b8" stroke-width="2.4"/><rect x="16.5" y="16.5" width="7" height="7" rx="1" fill="#7ee0b8"/></svg>
+        </span>
+        <div>
+          <div class="footer-name">DIB Radar</div>
+          <div class="footer-sub">Daily Double Inside Bar scanner for NSE F&amp;O stocks</div>
+        </div>
+      </div>
+      <div class="footer-meta" id="footer-meta"></div>
+    </div>
+    <div class="wrap footer-fine">Rules-based historical scan for information only. Not investment advice, a recommendation, or a solicitation to buy or sell any security. Verify data with your broker/exchange before acting. NSE Bhavcopy prices are unadjusted for corporate actions.</div>
+  </footer>
+
+  <!-- Detail drawer -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="kicker" id="drawer-kicker">Formation detail</div>
+        <h3 id="drawer-title">—</h3>
+        <div class="drawer-sub" id="drawer-sub"></div>
+      </div>
+      <button class="icon-btn" id="drawer-close" type="button" aria-label="Close details">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
