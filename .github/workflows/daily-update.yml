@@ -4,6 +4,9 @@ on:
   schedule:
     # 16:15 IST (10:45 UTC) - after NSE bhavcopy publish window
     - cron: "45 10 * * 1-5"
+    # retries in case NSE publishes late
+    - cron: "45 12 * * 1-5"
+    - cron: "45 14 * * 1-5"
   workflow_dispatch:
 
 permissions:
