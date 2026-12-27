@@ -40,7 +40,7 @@ jobs:
           # Try a few times in case bhavcopy is published slightly late
           last = None
           for i in range(6):
-              last = eng.catch_up(conn, fetch_ca=False, progress=print)
+              last = eng.catch_up(conn, progress=print)
               print('attempt', i+1, last)
               if last.get('status') in ('up_to_date', 'updated', 'no_sessions'):
                   # if updated or up_to_date, we're done; if waiting, retry
@@ -62,10 +62,18 @@ jobs:
           git diff --staged --quiet || git commit -m "Daily DIB data update [skip ci]"
           git push || true
 
+      - name: Prepare deploy folder
+        run: |
+          rm -rf /tmp/dib_netlify_deploy
+          mkdir -p /tmp/dib_netlify_deploy/data
+          cp static/index.html /tmp/dib_netlify_deploy/index.html
+          cp static/app.js static/styles.css static/data.js /tmp/dib_netlify_deploy/
+          cp data/data.json data/last_build.json /tmp/dib_netlify_deploy/data/
+
       - name: Deploy to Netlify
         uses: nwtgck/actions-netlify@v3
         with:
-          publish-dir: '.'
+          publish-dir: '/tmp/dib_netlify_deploy'
           production-deploy: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
           deploy-message: "Daily DIB update"
