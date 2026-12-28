@@ -11,11 +11,20 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,15 +54,12 @@ jobs:
           for i in range(6):
               last = eng.catch_up(conn, progress=print)
               print('attempt', i+1, last)
-              if last.get('status') in ('up_to_date', 'updated', 'no_sessions'):
-                  # if updated or up_to_date, we're done; if waiting, retry
-                  if last.get('status') != 'waiting_for_bhavcopy' or i == 5:
-                      break
-              if last.get('status') == 'waiting_for_bhavcopy' and i < 5:
+              status = (last or {}).get('status')
+              if status == 'waiting_for_bhavcopy' and i < 5:
                   print('bhavcopy not published yet; sleeping 5 min...')
                   time.sleep(300)
-              else:
-                  break
+                  continue
+              break
           conn.close()
           PY
 
@@ -64,3 +70,24 @@ jobs:
           git add data/data.json data/last_build.json static/data.js data/dib.db || true
           git diff --staged --quiet || git commit -m "Daily DIB data update [skip ci]"
           git push || true
+
+      - name: Prepare deploy folder
+        run: |
+          rm -rf /tmp/site
+          mkdir -p /tmp/site/data
+          cp static/index.html /tmp/site/index.html
+          cp static/app.js static/styles.css static/data.js /tmp/site/
+          cp data/data.json data/last_build.json /tmp/site/data/
+          touch /tmp/site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
