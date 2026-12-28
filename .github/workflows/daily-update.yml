@@ -64,22 +64,3 @@ jobs:
           git add data/data.json data/last_build.json static/data.js data/dib.db || true
           git diff --staged --quiet || git commit -m "Daily DIB data update [skip ci]"
           git push || true
-
-      - name: Prepare deploy folder
-        run: |
-          rm -rf /tmp/dib_netlify_deploy
-          mkdir -p /tmp/dib_netlify_deploy/data
-          cp static/index.html /tmp/dib_netlify_deploy/index.html
-          cp static/app.js static/styles.css static/data.js /tmp/dib_netlify_deploy/
-          cp data/data.json data/last_build.json /tmp/dib_netlify_deploy/data/
-
-      - name: Deploy to Netlify
-        uses: nwtgck/actions-netlify@v3
-        with:
-          publish-dir: '/tmp/dib_netlify_deploy'
-          production-deploy: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: "Daily DIB update"
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
