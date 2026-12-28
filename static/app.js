@@ -1219,7 +1219,7 @@
     let d = window.__DIB_DATA__ || null;
     if (!d) {
       try {
-        const res = await fetch('/data/data.json?ts=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/json' } });
+        const res = await fetch('data/data.json?ts=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/json' } });
         if (res.ok) d = await res.json();
       } catch (err) {
         d = null;
